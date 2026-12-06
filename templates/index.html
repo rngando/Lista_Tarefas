@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Lista - Minhas Tarefas{% endblock %}
+
+{% block content %}
+<h2>Todas as tarefas</h2>
+
+{% if tasks %}
+    {% for task in tasks %}
+    <div class="card">
+        <a href="{{ url_for('detail', task_id=task['id']) }}">{{ task['title'] }}</a>
+        {% if task['description'] %}
+            <p>{{ task['description'][:100] }}{% if task['description']|length > 100 %}...{% endif %}</p>
+        {% endif %}
+        <span class="badge {% if task['is_completed'] %}done{% endif %}">
+            {{ 'Feita ✅' if task['is_completed'] else 'Pendente ⏳' }}
+        </span>
+        <small> • {{ task['create_at'] }}</small>
+    </div>
+    {% endfor %}
+{% else %}
+    <p>Nenhuma tarefa ainda. <a href="{{ url_for('create') }}">Cria a primeira!</a></p>
+{% endif %}
+{% endblock %}

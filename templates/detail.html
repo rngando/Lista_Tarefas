@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task['title'] }} - Detalhe{% endblock %}
+
+{% block content %}
+<h2>{{ task['title'] }}</h2>
+<p><small>Criada em: {{ task['created_at'] }}</small></p>
+<p>{{ task['description'] }}</p>
+
+<p>
+    Status:
+    <span class="badge {% if task['done'] %}done{% endif %}">
+        {{ 'Feita ✅' if task['is_completed'] else 'Pendente ⏳' }}
+    </span>
+</p>
+
+<div class="actions">
+    <a href="{{ url_for('edit', task_id=task['id']) }}">✏️ Editar</a>
+    <a href="{{ url_for('index') }}">⬅ Voltar</a>
+    {% if task['is_completed'] %}
+    {% else %}
+        <form action="{{ url_for('complete', task_id=task['id']) }}" method="POST" style="display:inline;">
+            <button type="submit" style="background:green;">Feito</button>
+        </form>
+    {% endif %}
+    <form action="{{ url_for('delete', task_id=task['id']) }}" method="POST" style="display:inline;" onsubmit="return confirm('Apagar mesmo?')">
+        <button type="submit" style="background:red;">Apagar</button>
+    </form>
+</div>
+{% endblock %}
