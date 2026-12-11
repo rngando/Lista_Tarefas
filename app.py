@@ -5,7 +5,7 @@ from model import Base, engine, Task
 
 from dotenv import load_dotenv
 from sqlalchemy.orm import sessionmaker
-from flask import Flask, render_template, request, redirect, url_for, abort
+from flask import Flask, render_template, request, redirect, url_for, abort, flash
 
 
 load_dotenv()
@@ -27,11 +27,13 @@ def create():
         title = request.form["title"].strip()
         description = request.form.get("description", "").strip() or None
         if not title:
-            return render_template("create.html"), 400 
+            flash("O título da tarefa é obrigatório.", "error")
+            return render_template("create.html"), 400
         with SessionLocal() as db:
             task = Task(title=title, description=description)
             db.add(task)
             db.commit()
+            flash("Tarefa criada com sucesso!", "success")
         return redirect(url_for("index"))
     return render_template("create.html")
 
@@ -48,6 +50,7 @@ def edit(task_id):
     with SessionLocal() as db:
         task = db.query(Task).filter(Task.id == task_id).first()
         if not task:
+            flash("Tarefa não encontrada.", "error")
             return render_template("index.html"), 404
         if request.method == "POST":
             done = False
@@ -62,6 +65,7 @@ def edit(task_id):
             db.add(task)
             db.commit()
             db.refresh(task)
+            flash("Tarefa atualizada com sucesso!", "success")
             return redirect(url_for("detail", task_id=task.id))
         return render_template("edit.html", task=task)
 
@@ -70,22 +74,23 @@ def delete(task_id):
     with SessionLocal() as db:
         task = db.query(Task).filter(Task.id == task_id).first()
         if not task:
+            flash("Tarefa não encontrada.", "error")
             return render_template("index.html"), 404
         db.delete(task)
         db.commit()
+        flash("Tarefa excluída com sucesso!", "success")
         return redirect(url_for("index"))
 
 @app.route("/tasks/<int:task_id>/complete", methods=["POST"])
 def complete(task_id):
     with SessionLocal() as db:
         task = db.query(Task).filter(Task.id == task_id).first()
-
         if not task:
+            flash("Tarefa não encontrada.", "error")
             return render_template("index.html"), 404
-
         task.is_completed = True
         db.commit()
-
+        flash("Tarefa marcada como concluída!", "success")
         return redirect(url_for("detail", task_id=task_id))
 
 
